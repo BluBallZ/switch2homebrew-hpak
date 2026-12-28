@@ -33,10 +33,21 @@ $ghToken = $env:GH_TOKEN
 if (-not $ghToken) { $ghToken = $env:GITHUB_TOKEN }
 
 function Invoke-GHJson($url) {
-    if ($ghToken) { $json = curl.exe -s -m 30 -H ('Authorization: Bearer ' + $ghToken) $url }
-    else          { $json = curl.exe -s -m 30 $url }
-    if (-not $json) { return $null }
-    try { return ($json | ConvertFrom-Json) } catch { return $null }
+    # One retry after a short pause: the GitHub Actions runner frequently hits
+    # transient rate limits (403) on back-to-back API calls. GitHub error bodies
+    # carry a "message" property; success payloads here (release arrays) never
+    # do, so "message" is treated as a retryable failure.
+    for ($attempt = 0; $attempt -lt 2; $attempt++) {
+        if ($attempt -gt 0) { Start-Sleep -Seconds 4 }
+        if ($ghToken) { $json = curl.exe -s -m 30 -H ('Authorization: Bearer ' + $ghToken) $url }
+        else          { $json = curl.exe -s -m 30 $url }
+        if (-not $json) { continue }
+        try { $obj = $json | ConvertFrom-Json } catch { continue }
+        if ($null -eq $obj) { continue }
+        if ($obj -is [System.Array]) { return $obj }
+        if ($obj.PSObject.Properties.Name -notcontains 'message') { return $obj }
+    }
+    return $null
 }
 
 function Parse-ZipCd([byte[]]$b, [int]$cdStart, [int]$cdSize) {
