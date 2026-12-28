@@ -64,14 +64,29 @@ function Resize-ToPng($srcPath, $destPath, $max) {
     finally { if ($img) { $img.Dispose() } }
 }
 
-function Resolve-Icon($pkg) {
+function Resolve-Icon($pkg, $cache) {
     $m = [regex]::Match([string]$pkg.url, 'github\.com/([^/]+)/([^/]+)')
     if (-not $m.Success) { return $null }
     $owner = $m.Groups[1].Value
     $repo  = $m.Groups[2].Value
 
-    # 1) latest release asset named icon.*
-    $rel = Invoke-GH ('https://api.github.com/repos/' + $owner + '/' + $repo + '/releases?per_page=1')
+    # 1) latest release asset named icon.* — prefer the release metadata cached
+    # by build-repo.ps1 (source/gh-releases-cache.json) to save API calls, and
+    # only query the releases API for repos it did not resolve.
+    $rel = $null
+    $cacheKey = $owner + '/' + $repo
+    if ($cache -and $cache.PSObject.Properties.Name -contains $cacheKey) {
+        $cv = $cache.PSObject.Properties[$cacheKey].Value
+        if ($cv -and @($cv.assets).Count -gt 0) {
+            $norm = @($cv.assets | ForEach-Object {
+                [pscustomobject]@{ name = [string]$_.n; size = [long]$_.s; browser_download_url = [string]$_.url }
+            })
+            $rel = @([pscustomobject]@{ assets = $norm })
+        }
+    }
+    if (-not $rel) {
+        $rel = Invoke-GH ('https://api.github.com/repos/' + $owner + '/' + $repo + '/releases?per_page=1')
+    }
     $smallZip = $null
     if ($rel -and @($rel).Count -gt 0) {
         $assets = @($rel[0].assets)
@@ -118,6 +133,14 @@ $repoJsonPath = Join-Path $RepoDir 'repo.json'
 if (-not (Test-Path $repoJsonPath)) { throw "repo.json not found at $repoJsonPath" }
 $rj = Get-Content $repoJsonPath -Raw | ConvertFrom-Json
 
+# Release metadata cached by build-repo.ps1; reused below to avoid duplicate
+# GitHub API calls for repos that were already resolved during repo building.
+$cachePath = Join-Path $RepoDir 'source\gh-releases-cache.json'
+$ghCache = $null
+if (Test-Path $cachePath) {
+    try { $ghCache = Get-Content $cachePath -Raw | ConvertFrom-Json } catch { $ghCache = $null }
+}
+
 $staging = Join-Path ([System.IO.Path]::GetTempPath()) ('s2hb-icons-' + [System.Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $staging | Out-Null
 
@@ -129,7 +152,7 @@ foreach ($pkg in $rj.packages) {
     New-Item -ItemType Directory -Force -Path $outDir | Out-Null
     $outPng = Join-Path $outDir 'icon.png'
 
-    $res  = Resolve-Icon $pkg
+    $res  = Resolve-Icon $pkg $ghCache
     $done = $false
 
     if ($res -and $res.url) {
