@@ -278,22 +278,39 @@ foreach ($e in $catalog.entries) {
 # --- extras phase: resolve package-less site entries against GitHub ------------
 $siteEntries = $null
 $siteSource  = ''
+$siteLive    = $false
 if (-not $env:S2HB_FORCE_FALLBACK) {
-    try {
-        $resp2 = Invoke-WebRequest -Uri $siteCatalogUrl -UseBasicParsing -UserAgent $browserUA -TimeoutSec 45
-        $cand2 = $resp2.Content | ConvertFrom-Json
-        if ($cand2.PSObject.Properties.Name -contains 'entries' -and @($cand2.entries).Count -gt 0) {
-            $siteEntries = $cand2.entries
-            $siteSource  = 'live site API'
+    # Cloudflare bot-blocks GitHub's runners on the direct endpoint (403), so a
+    # read-only reader proxy is tried as a fallback to keep CI fully automatic.
+    $siteAttempts = @(
+        @{ name = 'live site API'; url = $siteCatalogUrl; strip = $false }
+        @{ name = 'reader proxy';  url = ('https://r.jina.ai/' + $siteCatalogUrl); strip = $true }
+    )
+    foreach ($att in $siteAttempts) {
+        try {
+            $resp2 = Invoke-WebRequest -Uri $att.url -UseBasicParsing -UserAgent $browserUA -TimeoutSec 60
+            $body = [string]$resp2.Content
+            if ($att.strip) {
+                $brace = $body.IndexOf('{')
+                if ($brace -lt 0) { Write-Host ($att.name + ': no JSON body'); continue }
+                $body = $body.Substring($brace)
+            }
+            $cand2 = $body | ConvertFrom-Json
+            if ($cand2.PSObject.Properties.Name -contains 'entries' -and @($cand2.entries).Count -gt 0) {
+                $siteEntries = $cand2.entries
+                $siteSource  = $att.name
+                $siteLive    = $true
+                break
+            }
+            Write-Host ($att.name + ' returned unexpected shape')
         }
-        else { Write-Host 'site API returned unexpected shape' }
+        catch { Write-Host ($att.name + ' attempt failed: ' + $_.Exception.Message) }
     }
-    catch { Write-Host ('site API attempt failed: ' + $_.Exception.Message) }
 }
 
 # Refresh the bundled snapshot whenever the live API worked, so CI can fall back
 # to fresh data when Cloudflare blocks the live endpoint on the runner.
-if ($siteSource -eq 'live site API') {
+if ($siteLive) {
     $trim = @()
     foreach ($e in @($siteEntries)) {
         $links = @()
