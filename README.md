@@ -18,8 +18,7 @@ This folder converts the catalog into an hpak repository you can host anywhere.
   then an icon inside a small release ZIP. Images are downscaled to ≤256px PNG.
   
 - `.github/workflows/refresh.yml` — regenerates `repo.json` **and** `icons.zip`
-  **daily at 06:17 UTC** and commits them if anything changed. Can also be run manually
-  (Actions tab → "Refresh catalog" → Run workflow).
+   and commits them if anything changed.
 
 ## Add it in hpak
 
