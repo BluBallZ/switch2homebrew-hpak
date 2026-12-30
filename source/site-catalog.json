@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "entries": [
     {
       "id": "retroarch",
@@ -3898,7 +3898,7 @@
       "id": "files",
       "name": "Files",
       "category": "utilities",
-      "description": "A premium-designed file explorer, designed from a synthesis of Material 3, Fluent 2, Carbon, Atlassian and Ant Design guidelines.\r\n\r\nFeaturefull, with Photo Previews, JSON Editor, ZIP Management, Markdown Reader, FTP Client and more. While being extremely smooth, modern and accesible\r\n\r\nEven with Joycon Mouse support.",
+      "description": "A premium-designed file explorer, designed from a synthesis of Material 3, Fluent 2, Carbon, Atlassian and Ant Design guidelines.\r\n\r\nFeatureful, with Photo Previews, JSON Editor, ZIP Management, Markdown Reader, FTP Client and more. While being extremely smooth, modern and accesible\r\n\r\nEven with Joycon Mouse support.",
       "type": "kaihen",
       "links": [
         {
@@ -5693,14 +5693,6 @@
       "links": [
         {
           "label": "Project repository",
-          "url": "https://github.com/porkchopkilla/romM2NX-Switch2"
-        },
-        {
-          "label": "Credits",
-          "url": "https://github.com/rommapp/romm"
-        },
-        {
-          "label": "Credits",
           "url": "https://github.com/porkchopkilla/romM2NX-Switch2"
         }
       ],
@@ -8515,6 +8507,262 @@
         "statusGroup": "experimental",
         "note": "A maintainer release has a downloadable package with this development channel."
       }
+    },
+    {
+      "id": "projectcars-recomp",
+      "name": "ProjectCars-Recomp",
+      "category": "ports",
+      "description": "Static recompilation of Project CARS (PC, Steam, 32-bit version) running natively on Nintendo Switch 2 homebrew. The game's 32-bit x86 code is translated to C and compiled for ARM64, with Direct3D 11 handled by DXVK over Vulkan. No emulator is involved. Full races are drivable on real Switch 2 hardware. Menus, career, AI opponents, car physics, crash damage, audio, Bink video and Joy-Con / Pro Controller input all work. Physics runs at the game's native rate at 95-100% of real time. With the game's Xbox One graphics preset at 1280x720 on battery, it runs at about 38-42 FPS on an open road (45 FPS cap) and 25-30 FPS in heavy traffic. A Quick Settings panel (Plus + Minus) covers an FPS counter and GPU boost. Known issues include drops below 30 FPS in heavy traffic and on the starting grid, and long loading on the first run while shaders compile. Online features are not available. You need your own Steam copy of Project CARS (PC) and about 25 GB free on the SD card. No game data is included. Setup has one manual step on your own pCARS.exe, then a script prepares the rest; see the README for steps. Based on Dirt-2-Recomp by XITRIX, by way of FEAR-Recomp and FEAR2-Recomp. Unofficial fan project, not affiliated with or endorsed by Slightly Mad Studios, Bandai Namco or Nintendo.",
+      "type": "kaihen",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/Hostility554/ProjectCars-Recomp"
+        }
+      ],
+      "releaseReview": null
+    },
+    {
+      "id": "kaihen-remote-devtools",
+      "name": "KaiHEN Remote Devtools",
+      "category": "development",
+      "description": "Minimal remote devtools to ease the development on Switch 2\r\n\r\nUpdate and restart your plugins, take screenshots, record videos and transfer files, all from a terminal.",
+      "type": "plugin",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/ItsNerisma/kaihen-remote-devtools"
+        }
+      ],
+      "releaseReview": null
+    },
+    {
+      "id": "home-tiles",
+      "name": "Home Tiles",
+      "category": "utilities",
+      "description": "Launch Switch 2 homebrews directly from the HOME Menu",
+      "type": "kaihen",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/ItsNerisma/sw2-home-tiles"
+        }
+      ],
+      "releaseReview": null
+    },
+    {
+      "id": "warmswitch",
+      "name": "WarmSwitch",
+      "category": "utilities",
+      "description": "Red-shift color temperature adjustment (aka Night Light, Night Mode, Night Shift) for Switch 2. Reduces blue light which can help with eye strain or post-concussive symptoms. Open the WarmSwitch app from hbmenu to configure and start the daemon.",
+      "type": "kaihen",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/hpr/warmswitch"
+        },
+        {
+          "label": "Release notes",
+          "url": "https://github.com/hpr/warmswitch"
+        }
+      ],
+      "releaseReview": null
+    },
+    {
+      "id": "ounze-rtcw",
+      "name": "oUnZe RTCW",
+      "category": "ports",
+      "description": "The single-player campaign of Return to Castle Wolfenstein on the Switch 2, with iortcw.\r\n\r\n- The whole campaign with saves, cutscenes and mission notes, all with the controller\r\n- Data-only single-player mods\r\n- A launcher in 11 languages, gyro aiming, and a choice of frame rate and resolution.\r\n\r\nMultiplayer and mods with their own program code are not included. There is a short stutter the first time each effect appears. Requires kaiHEN and your own copy of the game. No game files included.",
+      "type": "kaihen",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/nealcobu-1989/oUnZe-RTCW"
+        },
+        {
+          "label": "Release notes",
+          "url": "https://github.com/nealcobu-1989/oUnZe-RTCW/releases/tag/v1.0.0"
+        },
+        {
+          "label": "Requirements",
+          "url": "https://github.com/nealcobu-1989/oUnZe-RTCW/blob/main/docs/GAME-FILES.md"
+        }
+      ],
+      "releaseReview": null
+    },
+    {
+      "id": "ounze-hexen-ii",
+      "name": "oUnZe Hexen II",
+      "category": "ports",
+      "description": "Hexen II and Portal of Praevus on the Switch 2, with Hammer of Thyrion (uHexen2).\r\n\r\n- Hexen II 1.11 and the expansion, with CD music from OGG files, and mods\r\n- Updates an original CD copy (1.03) to 1.11 on the console\r\n- The original software renderer, from 640x360 to 1280x720\r\n- Network play over UDP (new, with little testing)\r\n- A launcher in 11 languages, gyro aiming, and a choice of frame rate and resolution.\r\n\r\nRequires kaiHEN and your own copy of the game. No game files included.",
+      "type": "kaihen",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/nealcobu-1989/oUnZe-Hexen2"
+        },
+        {
+          "label": "Release notes",
+          "url": "https://github.com/nealcobu-1989/oUnZe-Hexen2/releases/tag/v1.0.0"
+        },
+        {
+          "label": "Requirements",
+          "url": "https://github.com/nealcobu-1989/oUnZe-Hexen2/blob/main/docs/GAME-FILES.md"
+        }
+      ],
+      "releaseReview": null
+    },
+    {
+      "id": "ounze-quake-ii",
+      "name": "oUnZe Quake II",
+      "category": "ports",
+      "description": "Quake II on the Switch 2: the 2023 re-release and the 1997 original, with Yamagi Quake II Remaster on Vulkan or OpenGL ES 3.\r\n\r\n- The Reckoning, Ground Zero, Quake II 64 and Call of the Machine\r\n- Weapon and item wheels, subtitled cinematics and boss health bars from the re-release\r\n- id Software's 2023 game code as an option, with the compass\r\n- Matches against bots, community maps\r\n- A launcher in 11 languages, gyro aiming, and a choice of frame rate and resolution.\r\n\r\nNetwork play, OpenGL ES 3 and the 2023 game code have had less testing. Requires kaiHEN and your own copy of the game. No game files included.",
+      "type": "kaihen",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/nealcobu-1989/oUnZe-Quake2"
+        },
+        {
+          "label": "Release notes",
+          "url": "https://github.com/nealcobu-1989/oUnZe-Quake2/releases/tag/v1.0.0"
+        },
+        {
+          "label": "Requirements",
+          "url": "https://github.com/nealcobu-1989/oUnZe-Quake2/blob/main/docs/GAME-FILES.md"
+        }
+      ],
+      "releaseReview": null
+    },
+    {
+      "id": "ounze-quake",
+      "name": "oUnZe Quake",
+      "category": "ports",
+      "description": "Quake on the Switch 2 with vkQuake and Vulkan. It plays the 2021 re-release with its expansions, the 1996 version, and mods.\r\n\r\n- Both original mission packs, Dimension of the Past, Dimension of the Machine and Dawn of the Machine, with music and translations\r\n- Network play (new, with little testing)\r\n- A launcher in 11 languages, gyro aiming, and a choice of frame rate and resolution.\r\n\r\nCapture the Flag, in-game add-on downloads and ray-traced shadows are not included. Requires kaiHEN and your own copy of the game. No game files included.",
+      "type": "kaihen",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/nealcobu-1989/oUnZe-Quake"
+        },
+        {
+          "label": "Release notes",
+          "url": "https://github.com/nealcobu-1989/oUnZe-Quake/releases/tag/v1.0.0"
+        },
+        {
+          "label": "Requirements",
+          "url": "https://github.com/nealcobu-1989/oUnZe-Quake/blob/main/docs/GAME-FILES.md"
+        }
+      ],
+      "releaseReview": null
+    },
+    {
+      "id": "ounzedoom",
+      "name": "oUnZeDoom",
+      "category": "ports",
+      "description": "UZDoom running natively on the Switch 2 through Vulkan. It plays Doom, Doom II, Heretic, Hexen, Strife and Doom 64 CE, plus campaigns and gameplay mods.\r\n\r\n- A graphical launcher that recognises base games, campaigns and mods, with separate saves for each combination\r\n- 60 fps, 120 fps on the console's screen, or a 40/30 fps battery saver; up to 4K docked\r\n- Joy-Con, Pro Controller, gyro aiming, rumble and keyboards\r\n- Interface in 11 languages\r\n\r\nRequires kaiHEN. No commercial game data included: bring your own WADs, or download the package that comes with Freedoom.",
+      "type": "kaihen",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/nealcobu-1989/oUnZeDoom"
+        },
+        {
+          "label": "Release notes",
+          "url": "https://github.com/nealcobu-1989/oUnZeDoom/releases/tag/v1.0.0"
+        },
+        {
+          "label": "Requirements",
+          "url": "https://github.com/nealcobu-1989/oUnZeDoom/blob/main/docs/GAME-FILES.md"
+        }
+      ],
+      "releaseReview": null
+    },
+    {
+      "id": "ounze-raze",
+      "name": "oUnZe Raze",
+      "category": "ports",
+      "description": "Raze on the Switch 2 with Vulkan, for the Build engine games: Blood, Duke Nukem 3D, Shadow Warrior, Redneck Rampage, Exhumed / PowerSlave, NAM and World War II GI.\r\n\r\n- Finds your games and their expansions by itself\r\n- Separate saves, favourites, add-ons and cutscenes\r\n- A launcher in 11 languages, gyro aiming, and a choice of frame rate and resolution.\r\n\r\nRequires kaiHEN and your own copy of each game. No game files included.",
+      "type": "kaihen",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/nealcobu-1989/oUnZe-Raze"
+        },
+        {
+          "label": "Release notes",
+          "url": "https://github.com/nealcobu-1989/oUnZe-Raze/releases/tag/v1.0.0"
+        },
+        {
+          "label": "Requirements",
+          "url": "https://github.com/nealcobu-1989/oUnZe-Raze/blob/main/docs/GAME-FILES.md"
+        }
+      ],
+      "releaseReview": null
+    },
+    {
+      "id": "fable-ii-for-nintendo-switch-2",
+      "name": "Fable II for Nintendo Switch 2",
+      "category": "ports",
+      "description": "Fable II (Xbox 360) running natively on the Switch 2. The game's code is statically recompiled for the console and its graphics run through drako3d: no emulator.\r\n\r\n- About 30 to 40 fps in Bowerstone, handheld\r\n- A cover in the style of the game's own menus, with save management, picture settings and frame limits (30, 40, 60 or none), by controller or touch, in 12 languages\r\n- Logos, menus, movies, the first hours of the game, saving and loading tested on one console\r\n\r\nEarly and source only: there is no NRO to download. The finished program holds the game's own translated code, so you build yours on Linux or WSL from your own Game of the Year Edition disc. Docked play and most of the game past its first hours have had little or no testing.\r\n\r\nRequires kaiHEN. No game data included.",
+      "type": "kaihen",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/nealcobu-1989/Fable2-Switch2"
+        },
+        {
+          "label": "Release notes",
+          "url": "https://github.com/nealcobu-1989/Fable2-Switch2/releases/tag/v0.1.21"
+        },
+        {
+          "label": "Requirements",
+          "url": "https://github.com/nealcobu-1989/Fable2-Switch2/blob/main/docs/building-switch2.md"
+        }
+      ],
+      "releaseReview": null
+    },
+    {
+      "id": "model3nx2",
+      "name": "Model3NX2",
+      "category": "emulation",
+      "description": "Sega Model 3 and Sega Model 2 arcade games on the Nintendo Switch 2 (kaiHEN homebrew). Based on Supermodel by the Supermodel Team and SuperModel NX by ToniiSound. \r\n\r\nNative Gameshare support allows two consoles to act as two cabinets for racing or fighting games.\r\n\r\nGyro and mouse aiming for gun games with full two player support for all gun or fighting games that support single cabinet two player games",
+      "type": "kaihen",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/porkchopkilla/Model3-NX2"
+        }
+      ],
+      "releaseReview": null
+    },
+    {
+      "id": "tw2de-nx2",
+      "name": "tw2de_nx2",
+      "category": "ports",
+      "description": "Static Recompilation of The Witcher 2: Definitive Edition 0.0.1.2 for Nintendo Switch 2",
+      "type": "kaihen",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/cyberpunkych/tw2de_nx2"
+        }
+      ],
+      "releaseReview": null
+    },
+    {
+      "id": "nx2-autodev",
+      "name": "nx2-autodev",
+      "category": "development",
+      "description": "kaiHEN plugin for remote switch 2 control from PC via USB. It may helps you to automate testing process.",
+      "type": "plugin",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/cyberpunkych/nx2-autodev"
+        }
+      ],
+      "releaseReview": null
     }
   ]
 }
