@@ -148,6 +148,27 @@ function Resolve-GitHubPackage([string]$ownerRepo) {
     return $null
 }
 
+function Compare-Ver([string]$a, [string]$b) {
+    # Compare two version strings by their numeric portion.
+    # Returns 1 if a > b, -1 if a < b, 0 if equal or not comparable.
+    $ma = [regex]::Match([string]$a, '\d+(?:\.\d+){0,3}')
+    $mb = [regex]::Match([string]$b, '\d+(?:\.\d+){0,3}')
+    if (-not $ma.Success -or -not $mb.Success) { return 0 }
+    try { return ([version]$ma.Value).CompareTo([version]$mb.Value) } catch { return 0 }
+}
+
+function Get-AssetSha256([string]$url) {
+    # Download an asset to a temp file and return its lowercase SHA256, or $null.
+    try {
+        $tmp = [System.IO.Path]::GetTempFileName()
+        Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing -TimeoutSec 180
+        $hash = (Get-FileHash $tmp -Algorithm SHA256).Hash.ToLower()
+        Remove-Item $tmp -Force
+        return $hash
+    }
+    catch { return $null }
+}
+
 $catalog = $null
 $sourceName = ''
 
@@ -210,6 +231,7 @@ if (-not $catalog) {
 $packages = @()
 $skipped  = 0
 $warnings = @()
+$ghCache  = @{}
 
 foreach ($e in $catalog.entries) {
     $p = $e.package
@@ -233,6 +255,44 @@ foreach ($e in $catalog.entries) {
     $su = [string]$e.source_url
     if ($su -match 'github\.com/([^/]+)/') { $author = $Matches[1] }
 
+    # GitHub priority: when this package is hosted on GitHub, prefer the latest
+    # release's version and asset over the (possibly stale) store-catalog entry.
+    $ghSha = $null; $ghSize = $null; $ghUpd = $null
+    $ghOwnerRepo = $null
+    foreach ($c in @($su, $u)) {
+        if ($c -match 'github\.com/([^/]+)/([^/#?]+)') {
+            $o = $Matches[1]; $r = $Matches[2] -replace '\.git$', ''
+            if ($o -and $r -and $o -ne 'releases' -and $o -ne 'orgs') { $ghOwnerRepo = ($o + '/' + $r); break }
+        }
+    }
+    if ($ghOwnerRepo) {
+        if (-not $ghCache.ContainsKey($ghOwnerRepo)) { $ghCache[$ghOwnerRepo] = (Resolve-GitHubPackage $ghOwnerRepo) }
+        $ghRes = $ghCache[$ghOwnerRepo]
+        if ($ghRes) {
+            $ghVer = ''
+            $m = [regex]::Match([string]$ghRes.rel.tag_name, '\d+(?:\.\d+){0,3}')
+            if ($m.Success) { $ghVer = $m.Value }
+            # Only upgrade: never downgrade below what the store catalog pins.
+            if ($ghVer -and (Compare-Ver $ghVer $ver) -gt 0) {
+                $ver = $ghVer
+                $bu  = [string]$ghRes.asset.browser_download_url
+                $sl  = $bu.LastIndexOf('/')
+                if ($sl -ge 0) {
+                    $file   = $bu.Substring($sl + 1)
+                    $direct = $bu.Substring(0, $sl)
+                    $u      = $bu
+                    $ghSize = [long]$ghRes.asset.size
+                    $ghSha  = Get-AssetSha256 $bu
+                    if ($ghRes.rel.published_at) {
+                        try {
+                            $ghUpd = ([datetime]::Parse([string]$ghRes.rel.published_at, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::AdjustToUniversal)).ToString('dd/MM/yyyy HH:mm')
+                        } catch { }
+                    }
+                }
+            }
+        }
+    }
+
     $desc = [string]$e.summary
     $details = $desc
     $req = [string]$e.requirement
@@ -251,6 +311,8 @@ foreach ($e in $catalog.entries) {
         }
     }
 
+    $updTime = (Get-Date).ToUniversalTime().ToString('dd/MM/yyyy HH:mm')
+    if ($ghUpd) { $updTime = $ghUpd }
     $pkg = [ordered]@{
         name           = [string]$e.id
         title          = [string]$e.name
@@ -263,10 +325,16 @@ foreach ($e in $catalog.entries) {
         file           = $file
         direct_url     = $direct
         source         = $u
-        UpdateDateTime = (Get-Date).ToUniversalTime().ToString('dd/MM/yyyy HH:mm')
+        UpdateDateTime = $updTime
     }
-    if ($p.PSObject.Properties.Name -contains 'sha256' -and $p.sha256) { $pkg['sha256'] = [string]$p.sha256 }
-    if ($p.PSObject.Properties.Name -contains 'size'   -and $p.size)   { $pkg['size']   = [int]$p.size }
+    $finalSha = $null
+    if ($ghSha) { $finalSha = $ghSha }
+    elseif ($p.PSObject.Properties.Name -contains 'sha256' -and $p.sha256) { $finalSha = [string]$p.sha256 }
+    if ($finalSha) { $pkg['sha256'] = $finalSha }
+    $finalSize = $null
+    if ($ghSize) { $finalSize = [int]$ghSize }
+    elseif ($p.PSObject.Properties.Name -contains 'size' -and $p.size) { $finalSize = [int]$p.size }
+    if ($finalSize) { $pkg['size'] = $finalSize }
     if ($path) {
         $pkg['path']         = $path
         $pkg['userDeletion'] = @($path)
@@ -350,7 +418,6 @@ if (-not $siteEntries -and (Test-Path $snapshotPath)) {
 }
 
 $extraPkgs      = @()
-$ghCache        = @{}
 $skipNoRepo     = 0
 $skipNoAsset    = 0
 $skipNoVersion  = 0
