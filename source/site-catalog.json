@@ -8554,7 +8554,7 @@
       "id": "warmswitch",
       "name": "WarmSwitch",
       "category": "utilities",
-      "description": "Red-shift color temperature adjustment (aka Night Light, Night Mode, Night Shift) for Switch 2. Reduces blue light which can help with eye strain or post-concussive symptoms. Open the WarmSwitch app from hbmenu to configure and start the daemon.",
+      "description": "Red-shift color temperature adjustment (aka Night Light, Night Mode, Night Shift) for Switch 2. Reduces blue light which can help with eye strain or post-concussive symptoms. Requires UltraHand, which allows enabling/disabling/adjusting the tint without leaving your game.",
       "type": "kaihen",
       "links": [
         {
@@ -8564,6 +8564,10 @@
         {
           "label": "Release notes",
           "url": "https://github.com/hpr/warmswitch"
+        },
+        {
+          "label": "Requirement: UltraHand",
+          "url": "https://github.com/ppkantorski/Ultrahand-Overlay#switch-2-1"
         }
       ],
       "releaseReview": null
@@ -8760,6 +8764,34 @@
         {
           "label": "Project repository",
           "url": "https://github.com/cyberpunkych/nx2-autodev"
+        }
+      ],
+      "releaseReview": null
+    },
+    {
+      "id": "nightx2",
+      "name": "nightx2",
+      "category": "utilities",
+      "description": "night filter plugin for Switch 2 with kaiHEN",
+      "type": "plugin",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/MaurisioDTS/nightx2"
+        }
+      ],
+      "releaseReview": null
+    },
+    {
+      "id": "mf2-nx2",
+      "name": "mf2_nx2",
+      "category": "ports",
+      "description": "Static Recompilation of Mafia II for Nintendo Switch 2",
+      "type": "kaihen",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/cyberpunkych/mf2_nx2"
         }
       ],
       "releaseReview": null
