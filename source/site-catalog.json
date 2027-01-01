@@ -8795,6 +8795,20 @@
         }
       ],
       "releaseReview": null
+    },
+    {
+      "id": "just-cause-2",
+      "name": "Just Cause 2",
+      "category": "ports",
+      "description": "A native port of Just Cause 2 to Switch 2!\r\n\r\n- Targets 60fps, docked and handheld with their own graphics profiles.\r\n- Supports gyro & mouse mode\r\n- ABXY binds adjusted to align with Switch 2 controllers\r\n\r\nInstallation steps on GitHub.",
+      "type": "kaihen",
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/kierandevv/Just-Cause-2-Switch-2"
+        }
+      ],
+      "releaseReview": null
     }
   ]
 }
