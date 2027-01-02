@@ -217,6 +217,10 @@ foreach ($dir in (Get-ChildItem $staging -Directory)) {
     $png = Join-Path $dir.FullName 'icon.png'
     if (-not (Test-Path $png)) { continue }
     $entry = $zip.CreateEntry($dir.Name + '/icon.png')
+    # Fixed timestamp keeps icons.zip byte-identical when the icon set is
+    # unchanged, so CI only commits it on real changes and hpak's conditional
+    # GET gets a 304 instead of re-downloading ~12 MB on every refresh.
+    $entry.LastWriteTime = [System.DateTimeOffset]::new(2020, 1, 1, 0, 0, 0, [System.TimeSpan]::Zero)
     $es    = $entry.Open()
     $bytes = [System.IO.File]::ReadAllBytes($png)
     $es.Write($bytes, 0, $bytes.Length)

@@ -114,9 +114,25 @@ function Get-ZipEntryNames([string]$url, [long]$declaredSize) {
 }
 
 function Resolve-GitHubPackage([string]$ownerRepo) {
-    # Returns @{ kind='nro'|'zip'; asset=<release asset>; rel=<release> } or $null.
+    # Returns @{ kind='nro'|'zip'; asset=<release asset>; rel=<release>; license=<spdx id or $null> } or $null.
     $rel = Invoke-GHJson ('https://api.github.com/repos/' + $ownerRepo + '/releases?per_page=10')
     if (-not $rel) { return $null }
+    # Repo-level SPDX license, best-effort (single call, no retry: a 404 just
+    # means "no license file"). hpak/libget re-fetches "<direct_url>/package.json"
+    # per package on every source refresh unless the repo.json entry already
+    # carries all of title/author/version/description/details/license/changelog;
+    # filling license+changelog here keeps refreshes to one repo.json download.
+    $licSpdx = $null
+    try {
+        if ($ghToken) { $lj = curl.exe -s -m 20 -H ('Authorization: Bearer ' + $ghToken) ('https://api.github.com/repos/' + $ownerRepo + '/license') }
+        else          { $lj = curl.exe -s -m 20 ('https://api.github.com/repos/' + $ownerRepo + '/license') }
+        if ($lj) {
+            $lres = $lj | ConvertFrom-Json
+            if ($lres -and $lres.license -and $lres.license.spdx_id -and ([string]$lres.license.spdx_id) -ne 'NOASSERTION') {
+                $licSpdx = [string]$lres.license.spdx_id
+            }
+        }
+    } catch { }
     $rel = @($rel)
     if ($rel.Count -eq 0) { return $null }
     $ordered = @($rel | Where-Object { -not $_.prerelease })
@@ -130,7 +146,7 @@ function Resolve-GitHubPackage([string]$ownerRepo) {
             $nonDebug = @($nros | Where-Object { $_.name -notmatch '(?i)debug' })
             if ($nonDebug.Count -gt 0) { $nros = $nonDebug }
             $best = ($nros | Sort-Object { [long]$_.size } | Select-Object -Last 1)
-            return @{ kind = 'nro'; asset = $best; rel = $r }
+            return @{ kind = 'nro'; asset = $best; rel = $r; license = $licSpdx }
         }
         # 2) .zip asset that contains a .nro (validate via tail range request).
         # Archives whose names suggest a Switch/NX/Sw2 build are checked first;
@@ -141,7 +157,7 @@ function Resolve-GitHubPackage([string]$ownerRepo) {
             $names = Get-ZipEntryNames ([string]$z.browser_download_url) ([long]$z.size)
             if ($names) {
                 $hasNro = @($names | Where-Object { $_.ToLower().EndsWith('.nro') })
-                if ($hasNro.Count -gt 0) { return @{ kind = 'zip'; asset = $z; rel = $r } }
+                if ($hasNro.Count -gt 0) { return @{ kind = 'zip'; asset = $z; rel = $r; license = $licSpdx } }
             }
         }
     }
@@ -257,7 +273,7 @@ foreach ($e in $catalog.entries) {
 
     # GitHub priority: when this package is hosted on GitHub, prefer the latest
     # release's version and asset over the (possibly stale) store-catalog entry.
-    $ghSha = $null; $ghSize = $null; $ghUpd = $null
+    $ghSha = $null; $ghSize = $null; $ghUpd = $null; $ghRes = $null
     $ghOwnerRepo = $null
     foreach ($c in @($su, $u)) {
         if ($c -match 'github\.com/([^/]+)/([^/#?]+)') {
@@ -313,12 +329,27 @@ foreach ($e in $catalog.entries) {
 
     $updTime = (Get-Date).ToUniversalTime().ToString('dd/MM/yyyy HH:mm')
     if ($ghUpd) { $updTime = $ghUpd }
+
+    # license+changelog complete the entry so hpak/libget skips its per-package
+    # "<direct_url>/package.json" fetch (262 sequential HTTPS round-trips, ~1 min,
+    # without them). License: real SPDX id when the repo has one, else Unknown.
+    # Changelog: the release notes already fetched, capped to keep repo.json lean.
+    $lic = ''
+    if ($ghRes -and $ghRes.license) { $lic = [string]$ghRes.license }
+    if (-not $lic) { $lic = 'Unknown' }
+    $chg = ''
+    if ($ghRes -and $ghRes.rel -and $ghRes.rel.body) { $chg = ([string]$ghRes.rel.body).Trim() }
+    if (-not $chg) { $chg = 'See the project page for release notes.' }
+    if ($chg.Length -gt 2000) { $chg = $chg.Substring(0, 2000) + '...' }
+
     $pkg = [ordered]@{
         name           = [string]$e.id
         title          = [string]$e.name
         author         = $author
         description    = $desc
         details        = $details
+        license        = $lic
+        changelog      = $chg
         category       = [string]$e.category
         url            = $su
         version        = $ver
@@ -485,12 +516,24 @@ if ($siteEntries) {
             } catch { }
         }
 
+        # Same rationale as the store phase: license+changelog keep libget from
+        # doing a per-package package.json fetch on every source refresh.
+        $lic = ''
+        if ($res.license) { $lic = [string]$res.license }
+        if (-not $lic) { $lic = 'Unknown' }
+        $chg = ''
+        if ($rel.body) { $chg = ([string]$rel.body).Trim() }
+        if (-not $chg) { $chg = 'See the project page for release notes.' }
+        if ($chg.Length -gt 2000) { $chg = $chg.Substring(0, 2000) + '...' }
+
         $pkg = [ordered]@{
             name           = $eid
             title          = [string]$e.name
             author         = ($ownerRepo -split '/')[0]
             description    = $desc
             details        = $details
+            license        = $lic
+            changelog      = $chg
             category       = $cat
             url            = ('https://github.com/' + $ownerRepo)
             version        = $ver
